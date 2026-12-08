@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1416">
+<title>Veedu · Find a flat in Kerala</title>
+<meta name="description" content="Veedu puts flats and apartment societies in Thiruvananthapuram, Kochi, Kozhikode and Thrissur on one map. Pick a city, buy or rent, bedrooms, budget and how close to work, and see which homes fit. In English and Malayalam. Free, no sign-in.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@600;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#list" data-t="skip">Skip to results</a>
+<div id="map" role="region" aria-label="Map of homes. The list beside it shows the same homes." data-t-aria="maplabel"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top glass">
+  <a class="brand" href="./" aria-label="Veedu home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#f0a531"/></linearGradient></defs><path d="M4 20 20 6l16 14" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 18v15h22V18" fill="url(#lg)"/><rect x="17" y="24" width="6" height="9" rx="1.2" fill="#0a1416"/></svg>
+    <span class="name">Veedu</span><span class="ml" lang="ml">വീട്</span>
+  </a>
+  <nav class="cities" id="cities" aria-label="City"></nav>
+  <div class="seg" id="mode" role="group" aria-label="Buy or rent"><button type="button" data-m="buy" data-t="buy">Buy</button><button type="button" data-m="rent" data-t="rent">Rent</button></div>
+  <button class="lang" id="lang" type="button" lang="ml">മലയാളം</button>
+</header>
+
+<p class="mapnote glass" id="mapnote" hidden></p>
+<div class="mapbtns">
+  <button class="pill glass" id="base" type="button"></button>
+  <button class="pill glass" id="fit" type="button" data-t="wholecity">Whole city</button>
+</div>
+<div class="hovercard glass" id="hovercard" hidden aria-hidden="true"></div>
+
+<aside class="side glass" id="side">
+  <button class="grab" id="grab" type="button" aria-expanded="true" aria-controls="sidebody"><span></span><b id="grabl"></b></button>
+  <div class="sidebody" id="sidebody">
+
+    <section id="browse">
+      <div class="hero">
+        <p class="eyebrow" id="cityline"></p>
+        <div class="tally" aria-live="polite"><b id="n">0</b><span id="nsub"></span></div>
+        <div class="key" aria-hidden="true"><span><i class="h fit"></i><span data-t="fits">Fits you</span></span><span><i class="h chk"></i><span data-t="check">Check</span></span><span><i class="h no"></i><span data-t="nofit">Doesn't fit</span></span></div>
+      </div>
+
+      <details class="search" id="search" open>
+        <summary><span data-t="yoursearch">Your search</span> <small id="sum"></small></summary>
+        <div class="grid">
+          <label class="f wide search-box"><span class="sr" data-t="find">Find</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="q" type="search" autocomplete="off" data-t-ph="findph" placeholder="Society, builder or area"></label>
+          <fieldset class="f wide"><legend class="lab" data-t="bedrooms">Bedrooms</legend><div class="chips" id="bhk"></div></fieldset>
+          <div class="f wide">
+            <div class="lab row"><span id="plab"></span><output id="pval"></output></div>
+            <div class="histo" id="histo" aria-hidden="true"></div>
+            <div class="dual">
+              <input type="range" id="pmin" data-t-aria="from" aria-label="From">
+              <input type="range" id="pmax" data-t-aria="upto" aria-label="Up to">
+            </div>
+          </div>
+          <div class="f"><div class="lab row"><label for="size" data-t="minsize">At least</label><output id="sval"></output></div><input type="range" id="size" min="0" max="3000" step="50"></div>
+          <div class="f">
+            <div class="lab row"><label for="near" data-t="near">Near</label><output id="kval"></output></div><select id="near"></select>
+            <input type="range" id="km" min="1" max="20" step="1" data-t-aria="kmlabel" aria-label="Distance in km">
+          </div>
+          <div class="f buy-only wide"><label class="sw"><input type="checkbox" id="ready"><span class="tg" aria-hidden="true"></span><span data-t="readyonly">Ready to move in</span></label></div>
+          <div class="f rent-only wide"><label class="lab" for="furn" data-t="furnishing">Furnishing</label><select id="furn"></select></div>
+          <div class="f wide"><label class="sw"><input type="checkbox" id="checks" checked><span class="tg" aria-hidden="true"></span><span data-t="showcheck">Also show homes to check (a number you need isn't listed)</span></label>
+            <label class="sw"><input type="checkbox" id="mine"><span class="tg" aria-hidden="true"></span><span data-t="onlysaved">Only my shortlist</span> <output id="minen"></output></label></div>
+        </div>
+      </details>
+
+      <div class="row bar"><label class="grow"><span class="sr" data-t="sortby">Sort</span><select id="sort"></select></label><button class="btn" id="reset" type="button" data-t="reset">Clear</button></div>
+      <ol class="list" id="list" tabindex="-1"></ol>
+
+      <div class="tools">
+        <button class="btn" id="csv" type="button" data-t="csv">Download these results (CSV)</button>
+        <button class="btn" id="share" type="button" data-t="share">Copy link to my shortlist</button>
+        <p class="toast" id="toast" role="status"></p>
+      </div>
+
+      <details class="about">
+        <summary data-t="abouth">About Veedu and its data</summary>
+        <div id="abouttxt"></div>
+        <p class="fine">Satellite imagery © Esri, Maxar, Earthstar Geographics. Streets and labels © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. MapLibre GL JS.</p>
+      </details>
+    </section>
+
+    <section id="detail" hidden tabindex="-1" aria-live="polite"></section>
+  </div>
+</aside>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
